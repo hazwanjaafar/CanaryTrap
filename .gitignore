@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.py[cod]
+canary_events.jsonl
+wazuh_alerts.jsonl
+

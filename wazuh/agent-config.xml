@@ -1,0 +1,7 @@
+<!-- Merge this localfile block into the Wazuh agent's ossec.conf. -->
+<ossec_config>
+  <localfile>
+    <location>/var/log/canarytrap/alerts.jsonl</location>
+    <log_format>json</log_format>
+  </localfile>
+</ossec_config>

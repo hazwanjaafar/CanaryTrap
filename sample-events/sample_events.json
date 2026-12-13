@@ -1,0 +1,110 @@
+[
+  {
+    "event_id": "sim-0-22",
+    "timestamp": "2026-01-15T12:00:00+00:00",
+    "source_ip": "192.168.1.25",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 22,
+    "service": "ssh",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": false,
+    "raw": {
+      "local_time": "2026-01-15T12:00:00+00:00",
+      "src_host": "192.168.1.25",
+      "dst_host": "192.168.1.150",
+      "dst_port": 22,
+      "logtype": "service_interaction"
+    }
+  },
+  {
+    "event_id": "sim-10-80",
+    "timestamp": "2026-01-15T12:00:10+00:00",
+    "source_ip": "192.168.1.30",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 80,
+    "service": "http",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": false
+  },
+  {
+    "event_id": "sim-20-80",
+    "timestamp": "2026-01-15T12:00:20+00:00",
+    "source_ip": "192.168.1.30",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 80,
+    "service": "http",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": false
+  },
+  {
+    "event_id": "sim-30-80",
+    "timestamp": "2026-01-15T12:00:30+00:00",
+    "source_ip": "192.168.1.30",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 80,
+    "service": "http",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": false
+  },
+  {
+    "event_id": "sim-40-21",
+    "timestamp": "2026-01-15T12:00:40+00:00",
+    "source_ip": "192.168.1.40",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 21,
+    "service": "ftp",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": false
+  },
+  {
+    "event_id": "sim-45-445",
+    "timestamp": "2026-01-15T12:00:45+00:00",
+    "source_ip": "192.168.1.40",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 445,
+    "service": "smb",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": false
+  },
+  {
+    "event_id": "sim-50-80",
+    "timestamp": "2026-01-15T12:00:50+00:00",
+    "source_ip": "192.168.1.40",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 80,
+    "service": "http",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": false
+  },
+  {
+    "event_id": "sim-60-445",
+    "timestamp": "2026-01-15T12:01:00+00:00",
+    "source_ip": "192.168.1.55",
+    "destination_ip": "192.168.1.150",
+    "destination_port": 445,
+    "service": "smb",
+    "event_type": "portscan",
+    "simulated": true,
+    "incomplete": false
+  },
+  {
+    "_parse_error": "synthetic malformed JSON example",
+    "_raw": "{\"local_time\": \"not valid JSON\"",
+    "simulated": true
+  },
+  {
+    "timestamp": "2026-01-15T12:01:10+00:00",
+    "destination_ip": "192.168.1.150",
+    "service": "http",
+    "event_type": "service_interaction",
+    "simulated": true,
+    "incomplete": true
+  }
+]

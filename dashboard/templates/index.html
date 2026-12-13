@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CanaryTrap | Detection Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div><span class="brand-mark">CT</span><span class="brand">CANARYTRAP</span></div>
+    <div class="top-status"><span class="dot"></span> LOCAL SIMULATION <span class="muted">· no live telemetry</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">DECEPTION-BASED THREAT DETECTION LAB</p>
+        <h1>Detection operations</h1>
+        <p class="lead">Explore synthetic decoy-service activity, review generated detections, and follow the event from sensor to analyst.</p>
+      </div>
+      <div class="lab-badge">TRAINING ENVIRONMENT <span>●</span></div>
+    </section>
+
+    <section class="topology panel">
+      <div class="section-heading"><div><p class="eyebrow">LAB ARCHITECTURE</p><h2>Event flow</h2></div><span class="small-label">ILLUSTRATIVE · CONFIGURABLE</span></div>
+      <div class="flow">
+        <div class="node"><span class="node-icon">01</span><strong>Test workstation</strong><small>192.168.1.25</small><small>Authorised lab activity</small></div>
+        <span class="arrow">→</span>
+        <div class="node decoy"><span class="node-icon">02</span><strong>HR-FILE-SERVER</strong><small>192.168.1.150</small><small>Decoy · no real HR data</small></div>
+        <span class="arrow">→</span>
+        <div class="node"><span class="node-icon">03</span><strong>OpenCanary</strong><small>HTTP · SSH · FTP · SMB*</small><small>JSON event logging</small></div>
+        <span class="arrow">→</span>
+        <div class="node"><span class="node-icon">04</span><strong>Python processor</strong><small>Parse · normalize · detect</small><small>Local and optional Wazuh</small></div>
+        <span class="arrow">→</span>
+        <div class="node siem"><span class="node-icon">05</span><strong>Wazuh SIEM</strong><small>192.168.1.100</small><small>Optional integration</small></div>
+        <span class="arrow">→</span>
+        <div class="node analyst"><span class="node-icon">06</span><strong>SOC analyst</strong><small>Investigate context</small><small>Do not auto-block</small></div>
+      </div>
+      <p class="flow-note">* SMB availability depends on OpenCanary version and a correctly isolated lab setup. Do not expose decoy services to production networks or the public internet.</p>
+    </section>
+
+    <section class="metrics">
+      <article class="metric panel"><span class="metric-label">DETECTION EVENTS</span><strong>{{ total_events }}</strong><small>Malformed records excluded</small></article>
+      <article class="metric panel"><span class="metric-label">UNIQUE SOURCES</span><strong>{{ unique_sources }}</strong><small>Unverified source indicators</small></article>
+      <article class="metric panel"><span class="metric-label">REPEATED SOURCES</span><strong>{{ repeated|length }}</strong><small>DET-002 threshold reached</small></article>
+      <article class="metric panel"><span class="metric-label">PORTSCAN EVENTS</span><strong>{{ scan_count }}</strong><small>OpenCanary-reported activity</small></article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel">
+        <div class="section-heading"><div><p class="eyebrow">DETECTION QUEUE</p><h2>Recent alerts</h2></div><span class="count">{{ alerts|length }} alerts</span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Rule</th><th>Detection</th><th>Source</th><th>Service</th><th>Severity</th></tr></thead>
+            <tbody>
+              {% for alert in alerts|reverse %}
+              <tr><td class="mono">{{ alert.rule_id }}</td><td>{{ alert.title }}{% if alert.simulated %}<span class="sim-tag">SIM</span>{% endif %}</td><td class="mono">{{ alert.source_ip or "unknown" }}</td><td>{{ alert.service or "—" }}</td><td><span class="severity {{ alert.severity }}">{{ alert.severity }}</span></td></tr>
+              {% else %}<tr><td colspan="5" class="empty">No alerts available.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="disclaimer">Alerts are generated from the bundled synthetic dataset and are not evidence of real activity.</p>
+      </article>
+      <article class="panel">
+        <div class="section-heading"><div><p class="eyebrow">SERVICE ACTIVITY</p><h2>Most accessed</h2></div></div>
+        {% for service, count in service_counts %}
+        <div class="service-row"><span>{{ service|upper }}</span><div class="bar-track"><i style="width: {{ [((count / total_events * 100)|round|int), 100]|min if total_events else 0 }}%"></i></div><strong>{{ count }}</strong></div>
+        {% else %}<p class="empty">No service activity.</p>{% endfor %}
+        <div class="divider"></div>
+        <p class="eyebrow">REPEATED CONNECTION ATTEMPTS</p>
+        {% for source, count in repeated.items() %}
+        <div class="repeat-row"><span class="mono">{{ source }}</span><span>{{ count }} events in sample</span></div>
+        {% else %}<p class="small-muted">No repeated source reached the configured threshold.</p>{% endfor %}
+      </article>
+    </section>
+
+    <section class="panel event-panel">
+      <div class="section-heading"><div><p class="eyebrow">EVENT EXPLORER</p><h2>Inspect source records</h2></div><span class="small-label">Select an event to inspect its normalized fields and raw input</span></div>
+      <div class="event-layout">
+        <div class="event-list">
+          {% for event in events %}
+          <a class="event-item {% if loop.index0 == request.args.get('event', '-1')|int %}active{% endif %}" href="{{ url_for('dashboard', event=loop.index0) }}">
+            <span class="event-number">{{ "%02d"|format(loop.index) }}</span>
+            <span><strong>{{ event.event_type|replace("_", " ")|title }}</strong><small>{{ event.timestamp or "timestamp unavailable" }}</small></span>
+            <span class="severity {{ 'high' if event.event_type == 'portscan' else 'low' }}">{{ event.service }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        <div class="event-detail">
+          {% if selected_event %}
+          <div class="detail-title"><div><p class="eyebrow">NORMALIZED EVENT</p><h3>{{ selected_event.event_type|replace("_", " ")|title }}</h3></div><span class="sim-tag">SYNTHETIC</span></div>
+          <dl class="field-grid">
+            <div><dt>Source IP</dt><dd>{{ selected_event.source_ip or "Not present" }}</dd></div>
+            <div><dt>Destination IP</dt><dd>{{ selected_event.destination_ip or "Not present" }}</dd></div>
+            <div><dt>Timestamp</dt><dd>{{ selected_event.timestamp or "Not present" }}</dd></div>
+            <div><dt>Service</dt><dd>{{ selected_event.service }}</dd></div>
+            <div><dt>Event type</dt><dd>{{ selected_event.event_type }}</dd></div>
+            <div><dt>Completeness</dt><dd>{{ "Incomplete" if selected_event.incomplete else "Available" }}</dd></div>
+          </dl>
+          <details><summary>View raw event</summary><pre>{{ selected_event.raw|tojson(indent=2) }}</pre></details>
+          {% else %}<div class="select-placeholder"><span>↖</span><strong>Select an event</strong><p>Choose an item from the event list to inspect its details.</p></div>{% endif %}
+        </div>
+      </div>
+    </section>
+    <footer><span>CANARYTRAP · EDUCATIONAL DETECTION LAB</span><span>Use only in authorised, isolated environments.</span></footer>
+  </main>
+</body>
+</html>

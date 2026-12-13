@@ -1,0 +1,2 @@
+"""CanaryTrap unit tests."""
+
