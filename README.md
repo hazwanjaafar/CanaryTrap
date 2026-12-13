@@ -2,6 +2,10 @@
 
 CanaryTrap is a small, beginner-friendly deception detection lab. It demonstrates how a decoy HR file server can surface internal reconnaissance and service interactions, how Python can normalize and correlate those events, and how alerts can optionally be collected by Wazuh.
 
+[Project repository](https://github.com/hazwanjaafar/CanaryTrap)
+
+![CanaryTrap project overview](assets/canarytrap-project-overview.png)
+
 > **Safety and data note:** This is an educational example for an isolated, explicitly authorized lab. Never put real HR data, real credentials, production services, or exposed public-facing services on the decoy. Source addresses are unverified indicators, not proof of a user's identity or intent. CanaryTrap does not block or otherwise respond to source addresses.
 
 ## Learning objectives
@@ -110,6 +114,7 @@ Tests cover JSON/JSONL parsing, OpenCanary field aliases, missing fields, malfor
 ```text
 app.py                       Flask dashboard
 config.py                    Local paths and detection thresholds
+assets/                      Project overview graphic
 detection/                   Parser, normalizer, rules, CLI processor
 integrations/wazuh.py        Optional alert JSONL writer
 simulation/                  Synthetic event generation
